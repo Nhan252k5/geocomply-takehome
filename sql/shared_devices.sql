@@ -1,0 +1,1 @@
+-- Devices used by more than one customer (DuckDB / SQLite).
