@@ -1,4 +1,4 @@
-# Appendix — Part 1 verdict table
+# Appendix A — Part 1 verdict table
 
 Evidence for every row comes from `notebooks/part1_evidence.ipynb`. "Ring device" means `A8:20:66:58:8D:41`, the device used on both Thao's and Lan's accounts, including Lan's disputed charge (#20).
 
@@ -29,3 +29,77 @@ Evidence for every row comes from `notebooks/part1_evidence.ipynb`. "Ring device
 | 19 | Lan | Fraud | High | Ring device; card test, 3 minutes after #18 | White House coordinates (suspicious) | No |
 | 20 | Lan | Fraud | High | Disputed by Lan. Ring device; large charge right after the card test, 8 minutes after the same device was used on Thao's account (#8) | White House coordinates (suspicious) | No |
 | 21 | Lan | Legit | High | Usual device, home location (Hanoi); same IP as #16. Impossible travel from #20 (1,169 km/h) is caused by #20 being fraud | No | — |
+
+
+## Appendix B — Distance and implied speed, all transactions
+
+Output of `add_distance_speed` in `src/features.py`. "From #" is the customer's previous transaction with valid coordinates. Speed above 900 km/h is flagged as impossible travel.
+
+| # | Customer | From # | Distance (km) | Hours | Speed (km/h) | Impossible? |
+|---|---|---|---|---|---|---|
+| 1 | Thao | — | — | — | — | — (first transaction) |
+| 2 | Thao | 1 | 1,119 | 73.95 | 15 | No |
+| 3 | Thao | 2 | 13,362 | 8.77 | 1,524 | **Yes** |
+| 4 | Thao | 3 | 7,866 | 98.67 | 80 | No |
+| 5 | Thao | 4 | 7,866 | 134.57 | 58 | No |
+| 6 | Thao | 5 | 9,552 | 22.58 | 423 | No |
+| 7 | Thao | — | — | — | — | — (invalid latitude) |
+| 8 | Thao | 6 | 9,552 | 71.45 | 134 | No |
+| 9 | Thao | 8 | 14,478 | 13.27 | 1,091 | **Yes** |
+| 10 | Thao | 9 | 6,710 | 113.97 | 59 | No |
+| 11 | Minh | — | — | — | — | — (first transaction) |
+| 12 | Minh | 11 | 1,089 | 11.92 | 91 | No |
+| 13 | Minh | 12 | 5,298 | 10.42 | 509 | No |
+| 14 | Minh | 13 | 4,321 | 134.75 | 32 | No |
+| 15 | Minh | 14 | 0 | 73.58 | 0 | No |
+| 16 | Lan | — | — | — | — | — (first transaction) |
+| 17 | Lan | 16 | 13,345 | 296.18 | 45 | No |
+| 18 | Lan | 17 | 0 | 0.03 | 0 | No |
+| 19 | Lan | 18 | 0 | 0.05 | 0 | No |
+| 20 | Lan | 19 | 0 | 0.23 | 0 | No |
+| 21 | Lan | 20 | 13,345 | 11.42 | 1,169 | **Yes** |
+
+## Appendix C — Core code
+
+Short excerpts; the full files are in the repository.
+
+**Data-quality checks** (`src/dq_checks.py`):
+
+```python
+def is_valid_lat(lat):
+    return pd.notna(lat) and -90 <= lat <= 90
+
+def is_valid_ip(ip):
+    try:
+        ipaddress.ip_address(str(ip))     # rejects any octet above 255
+        return True
+    except ValueError:
+        return False
+
+def is_network_address(ip):
+    return is_valid_ip(ip) and str(ip).endswith(".0")
+```
+
+**Distance and implied speed** (`src/features.py`):
+
+```python
+valid = df[ok]                                        # rows with valid lat/lon
+prev = valid.groupby("customer")[["txn_id", "latitude", "longitude", "time_gmt7"]].shift(1)
+hours = (valid["time_gmt7"] - prev["time_gmt7"]).dt.total_seconds() / 3600
+dist = haversine_km(prev["latitude"], prev["longitude"], valid["latitude"], valid["longitude"])
+df["speed_kmh"] = (dist / hours).round(0)
+df["impossible_travel"] = df["speed_kmh"] > 900
+```
+
+**Devices used by more than one customer** (`sql/shared_devices.sql`):
+
+```sql
+SELECT Device_id                           AS device_id,
+       COUNT(DISTINCT Customer)            AS n_customers,
+       string_agg(DISTINCT Customer, ', ') AS customers,
+       list(txn_id ORDER BY Time_gmt7)     AS txn_ids,
+       MIN(Time_gmt7) AS first_seen, MAX(Time_gmt7) AS last_seen
+FROM read_csv_auto('data/transactions.csv')
+GROUP BY Device_id
+HAVING COUNT(DISTINCT Customer) > 1;
+```
