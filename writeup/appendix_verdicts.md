@@ -1,4 +1,6 @@
-# Appendix A — Part 1 verdict table
+# Appendices
+
+## Appendix A — Part 1 verdict table
 
 Evidence for every row comes from `notebooks/part1_evidence.ipynb`. "Ring device" means `A8:20:66:58:8D:41`, the device used on both Thao's and Lan's accounts, including Lan's disputed charge (#20).
 
@@ -30,8 +32,31 @@ Evidence for every row comes from `notebooks/part1_evidence.ipynb`. "Ring device
 | 20 | Lan | Fraud | High | Disputed by Lan. Ring device; large charge right after the card test, 8 minutes after the same device was used on Thao's account (#8) | White House coordinates (suspicious) | No |
 | 21 | Lan | Legit | High | Usual device, home location (Hanoi); same IP as #16. Impossible travel from #20 (1,169 km/h) is caused by #20 being fraud | No | — |
 
+## Appendix B — Data errors and their effect on verdicts
 
-## Appendix B — Distance and implied speed, all transactions
+*Invalid* values cannot be true and are dropped; I then check whether the verdict holds without them. *Suspicious* values are valid but implausible; they are never trusted as a real location, and only their recurrence across accounts is used as a signal.
+
+| # | Value | Type | Changes verdict? |
+|---|---|---|---|
+| 7 | Latitude −92.25 | Invalid | No: stays *can't tell* without GPS (new device, luxury vendor) |
+| 9 | IP `156.33.341.9` | Invalid | **Yes:** without the IP, the evidence is split |
+| 3 | IP `13.32.32.0` (network address) | Suspicious | No: stays *can't tell* |
+| 6 | Coordinates in the South Pacific Ocean | Suspicious | No: location ignored, stays *can't tell* |
+| 3, 5, 8, 17–20 | Coordinates of the White House | Suspicious: likely spoofed GPS | No: location is not trusted; fraud verdicts rest on the shared device |
+
+## Appendix C — Part 1 code output
+
+### C.1 Data-quality checks (`src/dq_checks.py`)
+
+Exactly three transactions are flagged.
+
+| # | Customer | Latitude | IP address | Issue |
+|---|---|---|---|---|
+| 3 | Thao | 38.8977 | 13.32.32.0 | IP is a network address (.0) |
+| 7 | Thao | −92.2534 | 98.139.212.180 | latitude out of range |
+| 9 | Thao | 10.7728 | 156.33.341.9 | invalid IP |
+
+### C.2 Distance and implied speed, all transactions
 
 Output of `add_distance_speed` in `src/features.py`. "From #" is the customer's previous transaction with valid coordinates. Speed above 900 km/h is flagged as impossible travel.
 
@@ -59,7 +84,21 @@ Output of `add_distance_speed` in `src/features.py`. "From #" is the customer's 
 | 20 | Lan | 19 | 0 | 0.23 | 0 | No |
 | 21 | Lan | 20 | 13,345 | 11.42 | 1,169 | **Yes** |
 
-## Appendix C — Core code
+### C.3 Devices used by more than one customer (`sql/shared_devices.sql`, DuckDB)
+
+| device_id | n_customers | customers | txn_ids | first_seen | last_seen |
+|---|---|---|---|---|---|
+| A8:20:66:58:8D:41 | 2 | Thao, Lan | 2, 17, 18, 19, 8, 20 | 2020-09-05 20:40 | 2020-09-19 20:50 |
+
+## Appendix D — Rule B on the case data
+
+Rule B flags **none** of the 21 case transactions (`rule_b_flag` in `src/signals.py`, notebook section 2.1). Thao's amounts rise slowly (1M, 2M, 3M …), never above 3× her running average. For Lan, the result depends on what "new device" means, and the two readings are **different rules**, not equivalent:
+- **first_seen** (used by default): the device has never appeared in the customer's history. The card test (#17) is the device's first use, so by #20 it is no longer new and #20 escapes.
+- **not_usual**: the device is not the customer's usual device, however many times it was used before. Under this reading #20 is caught.
+
+The case does not say which one GeoTech uses. Either way, steady amounts and a warm-up charge are how a fraud ring would beat B.
+
+## Appendix E — Core code
 
 Short excerpts; the full files are in the repository.
 
