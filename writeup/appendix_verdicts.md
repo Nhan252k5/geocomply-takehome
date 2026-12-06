@@ -58,7 +58,7 @@ Exactly three transactions are flagged.
 
 ### C.2 Distance and implied speed, all transactions
 
-Output of `add_distance_speed` in `src/features.py`. "From #" is the customer's previous transaction with valid coordinates. Speed above 900 km/h is flagged as impossible travel.
+Output of `add_distance_speed` in `src/features.py`. "From #" is the customer's previous transaction with valid coordinates. Speed above 900 km/h is flagged as impossible travel. Impossible travel marks a **pair**, not a culprit: it flags Lan's legitimate #21 (1,169 km/h) only because #20 carries Washington coordinates.
 
 | # | Customer | From # | Distance (km) | Hours | Speed (km/h) | Impossible? |
 |---|---|---|---|---|---|---|

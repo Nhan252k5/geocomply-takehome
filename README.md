@@ -53,7 +53,12 @@ Details: [`writeup/report.pdf`](writeup/report.pdf) (3 pages).
 └── writeup/
     ├── report.pdf               # the write-up as submitted: 3 pages, fixed layout
     ├── report.md                # source of report.pdf
-    ├── pdf.css                  # page layout used for report.pdf (A4)
+    ├── pdf.css                  # page layout used for report.pdf (A4, one page break per part)
+    ├── figures/
+    │   ├── make_figures.py      # draws the three figures from data/ with src/
+    │   ├── connections.svg      # network: Thao and Lan share a device; Minh only an IP (Part 1.2)
+    │   ├── timeline.svg         # the 19-minute shared-device sequence (Part 2)
+    │   └── agent_flow.svg       # investigation agent flow (Part 3.2)
     └── appendix_verdicts.md     # Appendices A–G: verdict table, data errors, code output, notes
 ```
 
@@ -70,6 +75,7 @@ functions and explain the results.
 | DuckDB | SQL query on the CSV file directly (`read_csv_auto`), no database server |
 | pytest | Unit tests for `src/` |
 | Jupyter | Notebooks that run the code and show the evidence |
+| matplotlib | The three report figures (`writeup/figures/make_figures.py`) |
 
 ## Setup
 
@@ -175,10 +181,12 @@ appendix on GitHub. [`writeup/report.md`](writeup/report.md) is the same text as
 (A), data errors (B), code output (C), Rule B on the case data (D), core code (E), extended notes (F) and
 the Mermaid flow diagram (G).
 
+To redraw the figures after changing the data: `python writeup/figures/make_figures.py`.
+
 To rebuild the PDF after editing `report.md` (needs [pandoc](https://pandoc.org) and a Chromium browser):
 
 ```bash
-pandoc writeup/report.md -s --css writeup/pdf.css --self-contained --metadata pagetitle="Account Takeover at GeoTech — Write-up" -o report.html
+pandoc writeup/report.md -s --css writeup/pdf.css --self-contained --resource-path writeup --metadata pagetitle="Account Takeover at GeoTech — Write-up" -o report.html
 # open report.html in Chrome / Edge and print to PDF, A4, no headers or footers
 ```
 
