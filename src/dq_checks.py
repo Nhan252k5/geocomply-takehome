@@ -23,8 +23,12 @@ def is_valid_ip(ip):
         return False
 
 
-def is_network_address(ip):
-    """Valid IP ending in .0, e.g. 13.32.32.0 (suspicious, not invalid)."""
+def ends_in_dot_zero(ip):
+    """Heuristic: a valid IPv4 ending in .0, e.g. 13.32.32.0.
+
+    A .0 ending alone does not prove a network address (that depends on the subnet
+    mask, which we do not have), so this is only a flag to look at, not an error.
+    """
     return is_valid_ip(ip) and str(ip).endswith(".0")
 
 
@@ -47,8 +51,8 @@ def find_issues(row):
         issues.append("longitude out of range")
     if not is_valid_ip(row["ip_address"]):
         issues.append("invalid IP")
-    if is_network_address(row["ip_address"]):
-        issues.append("IP is a network address (.0)")
+    if ends_in_dot_zero(row["ip_address"]):
+        issues.append("valid IPv4 flagged by .0 heuristic")
     if device_id_type(row["device_id"]) == "invalid":
         issues.append("malformed device ID")
     return "; ".join(issues)

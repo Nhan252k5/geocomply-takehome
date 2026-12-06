@@ -50,7 +50,7 @@ def test_same_customer_reusing_a_device_is_not_flagged():
 
 
 def test_rule_b_misses_the_case_fraud(tx, usual_devices):
-    # Card testing makes the device "seen" before the big charge, so Lan #20 escapes
+    # The small charges (likely card testing) make the device "seen" before the big charge, so Lan #20 escapes
     assert flagged_ids(tx, rule_b_flag(tx, usual_devices)) == []
     # "not_usual" is a different rule: any device other than the usual one counts as new
     assert flagged_ids(tx, rule_b_flag(tx, usual_devices, new_device="not_usual")) == [20]

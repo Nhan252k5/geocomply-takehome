@@ -1,6 +1,6 @@
 """Unit tests for src/dq_checks.py."""
 from src.dq_checks import (
-    device_id_type, is_network_address, is_valid_ip, is_valid_lat, run_all_checks,
+    device_id_type, ends_in_dot_zero, is_valid_ip, is_valid_lat, run_all_checks,
 )
 from src.load import load_transactions
 
@@ -15,9 +15,9 @@ def test_invalid_ip():
     assert is_valid_ip("118.69.35.205")
 
 
-def test_network_address():
-    assert is_network_address("13.32.32.0")  # txn #3
-    assert not is_network_address("156.33.241.10")
+def test_dot_zero_heuristic():
+    assert ends_in_dot_zero("13.32.32.0")  # txn #3
+    assert not ends_in_dot_zero("156.33.241.10")
 
 
 def test_device_id_type():
