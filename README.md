@@ -66,16 +66,21 @@ jupyter notebook notebooks/
 Open `part1_evidence.ipynb`, then `part2_detection.ipynb`, and use **Kernel → Restart & Run All**.
 The notebooks read from `data/`, so they can be re-run on new data.
 
-**SQL query only** (DuckDB CLI, from the repository root):
+**SQL query only** (from the repository root, using the `duckdb` Python package in `requirements.txt`; no DuckDB CLI needed):
 
 ```bash
-duckdb < sql/shared_devices.sql
+python -c "import duckdb; print(duckdb.sql(open('sql/shared_devices.sql').read()).df())"
 ```
+
+The query uses DuckDB syntax (`read_csv_auto`, `list`), so it does not run in SQLite.
 
 ### Adding a new transaction
 
-Append a row to `data/transactions.csv` with the same columns, then re-run the notebooks
-and the tests. No code changes are needed.
+Append a row to `data/transactions.csv` with the same columns, then re-run the notebooks.
+The functions in `src/` need no changes. Some tests, however, check the exact results on the
+current 21 transactions (for example, data-quality flags `[3, 7, 9]` and shared-device flags
+`[8, 17, 18, 19, 20]`). If the new row has a data error or reuses a device, those expected
+values must be updated; a failure there means the data changed, not that the code broke.
 
 ## Data notes and assumptions
 

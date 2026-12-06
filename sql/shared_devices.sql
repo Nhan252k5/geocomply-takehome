@@ -1,4 +1,4 @@
--- Devices used by more than one customer (DuckDB / SQLite).
+-- Devices used by more than one customer (DuckDB).
 SELECT
     Device_id                                   AS device_id,
     COUNT(DISTINCT Customer)                    AS n_customers,

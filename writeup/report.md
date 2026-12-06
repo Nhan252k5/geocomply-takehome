@@ -27,7 +27,7 @@ GeoTech picked these customers because they were flagged in the same month, so t
 - **Medium:** the same likely-spoofed GPS point (White House) on both accounts.
 - **Weak:** similar IP prefixes `156.33.24x` (no ownership or geolocation data); one IP shared by Thao #4 and Minh #15, two days apart, with #4 itself unproven.
 
-**Thao and Lan were hit by the same actor or tool; Minh most likely is unrelated.** **Was freezing Minh's card right? Probably not:** his own device, feasible trips and a declared VPN call for step-up verification (OTP), not a freeze. What triggered it, and why #15 went through that night, is unclear ([F.2](appendix_verdicts.md#f2-minhs-freeze-in-full-part-12)). **Action:** flag the shared device and investigate linked accounts; consider a scoped restriction only after an analyst verifies the device ID, assesses the impact on legitimate customers and approves it.
+**Thao and Lan are linked by the same device, suggesting a common actor or tool; Minh most likely is unrelated.** **Was freezing Minh's card right? Probably not:** his own device, feasible trips and a declared VPN call for step-up verification (OTP), not a freeze. What triggered it, and why #15 went through that night, is unclear ([F.2](appendix_verdicts.md#f2-minhs-freeze-in-full-part-12)). **Action:** flag the shared device and investigate linked accounts; consider a scoped restriction only after an analyst verifies the device ID, assesses the impact on legitimate customers and approves it.
 
 ### 1.3 Code
 
